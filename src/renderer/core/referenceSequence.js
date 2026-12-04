@@ -10,6 +10,7 @@ export const DEFAULT_REFERENCE = {
   y: 0,
   scale: 1,
   mirror: false,
+  reverse: false,
   blendMode: 'normal',
 };
 
@@ -25,6 +26,7 @@ export const normalizeReference = (ref = {}) => ({
   y: clamp(Number(ref.y) || 0, -1, 1),
   scale: clamp(Number(ref.scale) || 1, 0.1, 4),
   mirror: !!ref.mirror,
+  reverse: !!ref.reverse,
   blendMode: ONION_BLEND_MODES.includes(ref.blendMode) ? ref.blendMode : 'normal',
   frames: ref.frames || [],
 });
@@ -57,7 +59,19 @@ export const getAnimationPosition = (expandedFrames = [], frameIndex = false) =>
   return position;
 };
 
+// The start frame is the one beside frame 1 of the timeline, whichever way the sequence runs:
+// played in reverse it counts down from there instead of up.
 export const getReferenceFrame = (ref, position) => {
-  const index = position + (Number(ref.offset) || 0);
+  const start = Number(ref.offset) || 0;
+  const index = ref.reverse ? start - position : start + position;
   return index >= 0 && index < ref.frames.length ? { index, frame: ref.frames[index] } : null;
 };
+
+// Positions the sequence still has left from its start frame, in the direction it runs
+export const referenceRunLength = (ref) => {
+  const start = Number(ref.offset) || 0;
+  return ref.reverse ? start + 1 : (ref.frames?.length || 0) - start;
+};
+
+// Where to set the start frame so the frame on screen now is the one beside frame 1 of the timeline
+export const referenceStartAt = (ref, position) => (ref.reverse ? (Number(ref.offset) || 0) - position : position + (Number(ref.offset) || 0));

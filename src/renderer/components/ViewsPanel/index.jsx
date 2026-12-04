@@ -2,7 +2,7 @@ import FloatingPanel from '@components/FloatingPanel';
 import LiveAssistControls from '@components/LiveAssistControls';
 import Switch from '@components/Switch';
 import TurntableQuickControls from '@components/TurntableQuickControls';
-import { normalizeReference, sequenceNameFromFiles, sortSequenceFiles } from '@core/referenceSequence';
+import { normalizeReference, referenceStartAt, sequenceNameFromFiles, sortSequenceFiles } from '@core/referenceSequence';
 import { PERSPECTIVES } from '@core/turntableMath';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import faChevronLeft from '@icons/faChevronLeft';
@@ -253,6 +253,15 @@ const ViewsPanel = ({
                       >
                         {t('Mirror')}
                       </button>
+                      <button
+                        type="button"
+                        className={`${style.small} ${ref.reverse ? style.smallActive : ''}`}
+                        title={t('Plays the reference backwards: it counts down from its start frame instead of up')}
+                        // Turning it round keeps the same stretch of the sequence, played from the other end
+                        onClick={() => onUpdateReference(ref.id, { reverse: !ref.reverse, offset: Math.max(0, ref.frames.length - 1 - ref.offset) })}
+                      >
+                        {t('Reverse')}
+                      </button>
                       <span className={style.refToolLabel}>{t('Starts at')}</span>
                       <input
                         type="number"
@@ -272,13 +281,18 @@ const ViewsPanel = ({
                         type="button"
                         className={style.small}
                         title={t('Makes the reference frame on screen now the one beside the first frame of the timeline')}
-                        disabled={referencePosition + ref.offset < 0 || referencePosition + ref.offset >= ref.frames.length}
-                        onClick={() => onUpdateReference(ref.id, { offset: referencePosition + ref.offset })}
+                        disabled={referenceStartAt(ref, referencePosition) < 0 || referenceStartAt(ref, referencePosition) >= ref.frames.length}
+                        onClick={() => onUpdateReference(ref.id, { offset: referenceStartAt(ref, referencePosition) })}
                       >
                         {t('Start here')}
                       </button>
-                      <button type="button" className={style.small} disabled={ref.offset === 0} onClick={() => onUpdateReference(ref.id, { offset: 0 })}>
-                        {t('From the top')}
+                      <button
+                        type="button"
+                        className={style.small}
+                        disabled={ref.offset === (ref.reverse ? ref.frames.length - 1 : 0)}
+                        onClick={() => onUpdateReference(ref.id, { offset: ref.reverse ? ref.frames.length - 1 : 0 })}
+                      >
+                        {ref.reverse ? t('From the end') : t('From the top')}
                       </button>
                       {onCopyReference && otherTimeline && (
                         <button

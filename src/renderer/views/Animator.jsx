@@ -40,7 +40,7 @@ import { selectionClick } from '@core/frameSelection';
 import { normalizeOnionSkin } from '@core/onionSkin';
 import { referenceMatchesPerspective } from '@core/perspectives';
 import { parseRatio } from '@core/ratio';
-import { getAnimationPosition, getReferenceFrame, normalizeReference } from '@core/referenceSequence';
+import { getAnimationPosition, getReferenceFrame, normalizeReference, referenceRunLength } from '@core/referenceSequence';
 import {
   getLastStopMoCaptureFiles,
   getStopMoCameraStatus,
@@ -416,7 +416,7 @@ const Animator = ({ t }) => {
       if (!p.hidden) position += p.length || 1;
     }
     const extra = [];
-    for (let i = position; i < trackReference.frames.length - (trackReference.offset || 0); i++) {
+    for (let i = position; i < referenceRunLength(trackReference); i++) {
       const found = getReferenceFrame(trackReference, i);
       if (found?.frame?.link) extra.push({ position: i, link: found.frame.link, current: current === i });
     }
